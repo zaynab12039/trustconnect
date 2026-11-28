@@ -1,0 +1,915 @@
+
+@if (!isLoggedIn) {
+  <div class="login-page">
+    <div class="login-background"></div>
+
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon">🛡️</div>
+        <h1>CyberGuard<span>IoT</span></h1>
+        <p>Smart IoT Access Security & Monitoring</p>
+      </div>
+
+      <div class="login-heading">
+        <h2>Welcome back</h2>
+        <p>Sign in to access your security dashboard.</p>
+      </div>
+
+      @if (errorMessage) {
+        <div class="alert-message error-message">{{ errorMessage }}</div>
+      }
+
+      <form (ngSubmit)="login()">
+        <div class="form-group">
+          <label for="loginEmail">Email address</label>
+          <input
+            id="loginEmail"
+            type="email"
+            name="loginEmail"
+            [(ngModel)]="loginEmail"
+            placeholder="admin@example.com"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input
+            id="loginPassword"
+            type="password"
+            name="loginPassword"
+            [(ngModel)]="loginPassword"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button class="primary-button login-button" type="submit" [disabled]="loginLoading">
+          @if (loginLoading) {
+            Signing in...
+          } @else {
+            Sign in to dashboard →
+          }
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <span class="status-dot"></span>
+        Secure authentication
+      </div>
+    </div>
+
+    <div class="login-copyright">© 2026 CyberGuard IoT</div>
+  </div>
+} @else {
+  <div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <h2>CyberGuard</h2>
+          <span>IoT SECURITY</span>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <p class="menu-label">MAIN MENU</p>
+
+      <nav class="sidebar-nav">
+        <button
+          [class.active]="activeSection === 'Dashboard'"
+          (click)="setSection('Dashboard')"
+        >
+          <span class="nav-icon">◫</span>
+          Dashboard
+        </button>
+
+        <button
+          [class.active]="activeSection === 'RFID Cards'"
+          (click)="setSection('RFID Cards')"
+        >
+          <span class="nav-icon">▣</span>
+          RFID Cards
+        </button>
+
+        <button
+          [class.active]="activeSection === 'Access Logs'"
+          (click)="setSection('Access Logs')"
+        >
+          <span class="nav-icon">≡</span>
+          Access Logs
+        </button>
+
+        <button
+          [class.active]="activeSection === 'Security Alerts'"
+          (click)="setSection('Security Alerts')"
+        >
+          <span class="nav-icon">⚠</span>
+          Security Alerts
+          @if (unresolvedAlerts > 0) {
+            <span class="nav-count">{{ unresolvedAlerts }}</span>
+          }
+        </button>
+
+        <button
+          [class.active]="activeSection === 'Devices'"
+          (click)="setSection('Devices')"
+        >
+          <span class="nav-icon">⌘</span>
+          Device Monitoring
+        </button>
+
+        @if (isAdmin) {
+          <p class="menu-label admin-menu-label">ADMINISTRATION</p>
+
+          <button
+            [class.active]="activeSection === 'User Management'"
+            (click)="setSection('User Management')"
+          >
+            <span class="nav-icon">♙</span>
+            User Management
+          </button>
+        }
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-user">
+          <div class="user-avatar">
+            {{ currentUser?.fullName?.charAt(0)?.toUpperCase() }}
+          </div>
+
+          <div class="user-details">
+            <strong>{{ currentUser?.fullName }}</strong>
+            <span>{{ currentUser?.role }}</span>
+          </div>
+        </div>
+
+        <button class="logout-button" (click)="logout()" [disabled]="actionLoading">
+          <span>↪</span>
+          {{ actionLoading ? 'Signing out...' : 'Sign out' }}
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- TOP HEADER -->
+      <header class="topbar">
+        <div>
+          <div class="breadcrumb">CyberGuard / {{ activeSection }}</div>
+          <h1>{{ activeSection }}</h1>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="connection-indicator">
+            <span class="status-dot"></span>
+            Management Console
+          </div>
+
+          <button class="refresh-button" (click)="refreshData()" [disabled]="loading">
+            ↻ {{ loading ? 'Refreshing...' : 'Refresh' }}
+          </button>
+        </div>
+      </header>
+
+      <!-- GLOBAL MESSAGES -->
+      @if (errorMessage) {
+        <div class="alert-message error-message">
+          <span>⚠</span>
+          {{ errorMessage }}
+          <button (click)="errorMessage = ''">×</button>
+        </div>
+      }
+
+      @if (successMessage) {
+        <div class="alert-message success-message">
+          <span>✓</span>
+          {{ successMessage }}
+          <button (click)="successMessage = ''">×</button>
+        </div>
+      }
+
+      <!-- DASHBOARD -->
+      @if (activeSection === 'Dashboard') {
+        <section class="page-content">
+          <div class="welcome-section">
+            <div>
+              <p class="eyebrow">SECURITY OVERVIEW</p>
+              <h2>Welcome, {{ currentUser?.fullName }}</h2>
+              <p>Here's what's happening across your IoT access system.</p>
+            </div>
+
+            <div class="role-badge">{{ currentUser?.role }}</div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-top">
+                <span class="stat-label">Total RFID Cards</span>
+                <span class="stat-icon purple">▣</span>
+              </div>
+              <div class="stat-value">{{ totalCards }}</div>
+              <div class="stat-description">{{ activeCards }} active cards</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-top">
+                <span class="stat-label">Access Events</span>
+                <span class="stat-icon blue">≡</span>
+              </div>
+              <div class="stat-value">{{ totalAccessLogs }}</div>
+              <div class="stat-description">Latest recorded events</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-top">
+                <span class="stat-label">Unresolved Alerts</span>
+                <span class="stat-icon red">⚠</span>
+              </div>
+              <div class="stat-value">{{ unresolvedAlerts }}</div>
+              <div class="stat-description">{{ resolvedAlerts }} resolved alerts</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-top">
+                <span class="stat-label">Connected Devices</span>
+                <span class="stat-icon green">⌘</span>
+              </div>
+              <div class="stat-value">{{ onlineDevices }} / {{ totalDevices }}</div>
+              <div class="stat-description">{{ offlineDevices }} offline devices</div>
+            </div>
+          </div>
+
+          <div class="overview-grid">
+            <div class="content-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Access activity</h3>
+                  <p>Latest recorded RFID access events</p>
+                </div>
+                <button class="text-button" (click)="setSection('Access Logs')">
+                  View all →
+                </button>
+              </div>
+
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Card UID</th>
+                      <th>Owner</th>
+                      <th>Device</th>
+                      <th>Access</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (log of recentLogs; track log._id) {
+                      <tr>
+                        <td class="mono">{{ log.uid }}</td>
+                        <td>{{ log.ownerName }}</td>
+                        <td>{{ log.deviceId }}</td>
+                        <td>
+                          <span class="status-badge" [class.granted]="log.access === 'GRANTED'" [class.denied]="log.access === 'DENIED'">
+                            {{ log.access }}
+                          </span>
+                        </td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="4" class="empty-state">No access events recorded yet.</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="content-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Recent security alerts</h3>
+                  <p>Latest detected security incidents</p>
+                </div>
+                <button class="text-button" (click)="setSection('Security Alerts')">
+                  View all →
+                </button>
+              </div>
+
+              <div class="activity-list">
+                @for (alert of recentAlerts; track alert._id) {
+                  <div class="activity-item">
+                    <div class="activity-icon">⚠</div>
+                    <div class="activity-details">
+                      <strong>{{ alert.reason }}</strong>
+                      <span>{{ alert.ownerName }} · {{ alert.deviceId }}</span>
+                      <span class="activity-date">{{ alert.createdAt | date:'medium' }}</span>
+                    </div>
+                    <span class="status-badge" [class.unresolved]="alert.status === 'UNRESOLVED'" [class.resolved]="alert.status === 'RESOLVED'">
+                      {{ alert.status }}
+                    </span>
+                  </div>
+                } @empty {
+                  <div class="empty-state">No security alerts recorded.</div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="overview-grid lower-grid">
+            <div class="content-card">
+              <div class="card-heading">
+                <div>
+                  <h3>RFID card status</h3>
+                  <p>Registered card distribution</p>
+                </div>
+                <button class="text-button" (click)="setSection('RFID Cards')">
+                  Manage cards →
+                </button>
+              </div>
+
+              <div class="mini-stats">
+                <div>
+                  <span class="mini-stat-number green-text">{{ activeCards }}</span>
+                  <span class="mini-stat-label">Active</span>
+                </div>
+                <div>
+                  <span class="mini-stat-number red-text">{{ blockedCards }}</span>
+                  <span class="mini-stat-label">Blocked</span>
+                </div>
+                <div>
+                  <span class="mini-stat-number">{{ totalCards }}</span>
+                  <span class="mini-stat-label">Total</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="content-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Device status</h3>
+                  <p>Current registered IoT devices</p>
+                </div>
+                <button class="text-button" (click)="setSection('Devices')">
+                  View devices →
+                </button>
+              </div>
+
+              <div class="mini-stats">
+                <div>
+                  <span class="mini-stat-number green-text">{{ onlineDevices }}</span>
+                  <span class="mini-stat-label">Online</span>
+                </div>
+                <div>
+                  <span class="mini-stat-number red-text">{{ offlineDevices }}</span>
+                  <span class="mini-stat-label">Offline</span>
+                </div>
+                <div>
+                  <span class="mini-stat-number">{{ totalDevices }}</span>
+                  <span class="mini-stat-label">Total</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- RFID CARDS -->
+      @if (activeSection === 'RFID Cards') {
+        <section class="page-content">
+          <div class="section-intro">
+            <div>
+              <p class="eyebrow">ACCESS CONTROL</p>
+              <h2>RFID Card Management</h2>
+              <p>Register and manage resident access cards.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid compact-stats">
+            <div class="stat-card">
+              <span class="stat-label">Total cards</span>
+              <div class="stat-value">{{ totalCards }}</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Active cards</span>
+              <div class="stat-value green-text">{{ activeCards }}</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Blocked cards</span>
+              <div class="stat-value red-text">{{ blockedCards }}</div>
+            </div>
+          </div>
+
+          @if (isAdmin) {
+            <div class="content-card form-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Register a new RFID card</h3>
+                  <p>Add a card and assign it to its owner.</p>
+                </div>
+                <span class="admin-tag">ADMIN</span>
+              </div>
+
+              <form class="inline-form" (ngSubmit)="registerCard()">
+                <div class="form-group">
+                  <label for="cardUid">RFID UID</label>
+                  <input id="cardUid" name="cardUid" [(ngModel)]="newCardUid" placeholder="e.g. A1B2C3D4" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="cardOwner">Owner name</label>
+                  <input id="cardOwner" name="cardOwner" [(ngModel)]="newCardOwner" placeholder="Resident full name" required>
+                </div>
+
+                <button class="primary-button" type="submit" [disabled]="actionLoading">
+                  + Register card
+                </button>
+              </form>
+            </div>
+          }
+
+          <div class="content-card">
+            <div class="card-heading">
+              <div>
+                <h3>Registered cards</h3>
+                <p>All RFID cards stored in the database.</p>
+              </div>
+              <span class="result-count">{{ filteredCards.length }} cards</span>
+            </div>
+
+            <div class="filter-row">
+              <input
+                type="search"
+                name="cardSearch"
+                [(ngModel)]="cardSearchText"
+                placeholder="Search by UID or owner..."
+              >
+
+              <select name="cardStatusFilter" [(ngModel)]="cardStatusFilter">
+                <option value="All">All statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="BLOCKED">Blocked</option>
+              </select>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>RFID UID</th>
+                    <th>Owner</th>
+                    <th>Status</th>
+                    <th>Registered</th>
+                    @if (isAdmin) {
+                      <th>Actions</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (card of filteredCards; track card._id) {
+                    <tr>
+                      <td class="mono">{{ card.uid }}</td>
+                      <td>{{ card.ownerName }}</td>
+                      <td>
+                        <span class="status-badge" [class.active]="card.status === 'ACTIVE'" [class.blocked]="card.status === 'BLOCKED'">
+                          {{ card.status }}
+                        </span>
+                      </td>
+                      <td>{{ card.createdAt | date:'mediumDate' }}</td>
+                      @if (isAdmin) {
+                        <td>
+                          <div class="table-actions">
+                            <button class="small-button" (click)="toggleCardStatus(card)">
+                              {{ card.status === 'ACTIVE' ? 'Block' : 'Activate' }}
+                            </button>
+                            <button class="small-button danger-button" (click)="deleteCard(card)">
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      }
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td [attr.colspan]="isAdmin ? 5 : 4" class="empty-state">
+                        No RFID cards found.
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- ACCESS LOGS -->
+      @if (activeSection === 'Access Logs') {
+        <section class="page-content">
+          <div class="section-intro">
+            <div>
+              <p class="eyebrow">ACTIVITY HISTORY</p>
+              <h2>Access Logs</h2>
+              <p>Monitor granted and denied RFID access attempts.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid compact-stats">
+            <div class="stat-card">
+              <span class="stat-label">Total events</span>
+              <div class="stat-value">{{ totalAccessLogs }}</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Granted access</span>
+              <div class="stat-value green-text">{{ grantedAccess }}</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Denied access</span>
+              <div class="stat-value red-text">{{ deniedAccess }}</div>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <div class="card-heading">
+              <div>
+                <h3>Access history</h3>
+                <p>Latest access events returned by the backend.</p>
+              </div>
+              <span class="result-count">{{ filteredAccessLogs.length }} events</span>
+            </div>
+
+            <div class="filter-row">
+              <input
+                type="search"
+                name="logSearch"
+                [(ngModel)]="logSearchText"
+                placeholder="Search UID, owner, device or location..."
+              >
+
+              <select name="logAccessFilter" [(ngModel)]="logAccessFilter">
+                <option value="All">All access results</option>
+                <option value="GRANTED">Granted</option>
+                <option value="DENIED">Denied</option>
+              </select>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date and time</th>
+                    <th>Card UID</th>
+                    <th>Owner</th>
+                    <th>Device</th>
+                    <th>Location</th>
+                    <th>Result</th>
+                    <th>Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (log of filteredAccessLogs; track log._id) {
+                    <tr>
+                      <td>{{ log.createdAt | date:'short' }}</td>
+                      <td class="mono">{{ log.uid }}</td>
+                      <td>{{ log.ownerName }}</td>
+                      <td>{{ log.deviceId }}</td>
+                      <td>{{ log.location }}</td>
+                      <td>
+                        <span class="status-badge" [class.granted]="log.access === 'GRANTED'" [class.denied]="log.access === 'DENIED'">
+                          {{ log.access }}
+                        </span>
+                      </td>
+                      <td>{{ log.reason }}</td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="7" class="empty-state">No access logs found.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- SECURITY ALERTS -->
+      @if (activeSection === 'Security Alerts') {
+        <section class="page-content">
+          <div class="section-intro">
+            <div>
+              <p class="eyebrow">THREAT MONITORING</p>
+              <h2>Security Alerts</h2>
+              <p>Review suspicious and denied access attempts.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid compact-stats">
+            <div class="stat-card">
+              <span class="stat-label">All alerts</span>
+              <div class="stat-value">{{ alerts.length }}</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Unresolved</span>
+              <div class="stat-value red-text">{{ unresolvedAlerts }}</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Resolved</span>
+              <div class="stat-value green-text">{{ resolvedAlerts }}</div>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <div class="card-heading">
+              <div>
+                <h3>Detected security incidents</h3>
+                <p>Alerts generated by the backend after denied access.</p>
+              </div>
+              <span class="result-count">{{ filteredAlerts.length }} alerts</span>
+            </div>
+
+            <div class="filter-row">
+              <input
+                type="search"
+                name="alertSearch"
+                [(ngModel)]="alertSearchText"
+                placeholder="Search alerts..."
+              >
+
+              <select name="alertStatusFilter" [(ngModel)]="alertStatusFilter">
+                <option value="All">All statuses</option>
+                <option value="UNRESOLVED">Unresolved</option>
+                <option value="RESOLVED">Resolved</option>
+              </select>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Priority</th>
+                    <th>Card UID</th>
+                    <th>Owner</th>
+                    <th>Device</th>
+                    <th>Location</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    @if (isAdmin) {
+                      <th>Action</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (alert of filteredAlerts; track alert._id) {
+                    <tr>
+                      <td>{{ alert.createdAt | date:'short' }}</td>
+                      <td><span class="status-badge denied">{{ alert.priority }}</span></td>
+                      <td class="mono">{{ alert.uid }}</td>
+                      <td>{{ alert.ownerName }}</td>
+                      <td>{{ alert.deviceId }}</td>
+                      <td>{{ alert.location }}</td>
+                      <td>{{ alert.reason }}</td>
+                      <td>
+                        <span class="status-badge" [class.unresolved]="alert.status === 'UNRESOLVED'" [class.resolved]="alert.status === 'RESOLVED'">
+                          {{ alert.status }}
+                        </span>
+                      </td>
+                      @if (isAdmin) {
+                        <td>
+                          @if (alert.status === 'UNRESOLVED') {
+                            <button class="small-button" (click)="resolveAlert(alert)">
+                              Resolve
+                            </button>
+                          } @else {
+                            <span class="muted-text">Completed</span>
+                          }
+                        </td>
+                      }
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td [attr.colspan]="isAdmin ? 9 : 8" class="empty-state">
+                        No security alerts found.
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- DEVICE MONITORING -->
+      @if (activeSection === 'Devices') {
+        <section class="page-content">
+          <div class="section-intro">
+            <div>
+              <p class="eyebrow">IOT INFRASTRUCTURE</p>
+              <h2>Device Monitoring</h2>
+              <p>Monitor ESP32 devices, Wi-Fi connectivity and RFID readers.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid compact-stats">
+            <div class="stat-card">
+              <span class="stat-label">Registered devices</span>
+              <div class="stat-value">{{ totalDevices }}</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Online</span>
+              <div class="stat-value green-text">{{ onlineDevices }}</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Offline</span>
+              <div class="stat-value red-text">{{ offlineDevices }}</div>
+            </div>
+          </div>
+
+          @if (isAdmin) {
+            <div class="content-card form-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Register an IoT device</h3>
+                  <p>Add an ESP32 device to your monitoring system.</p>
+                </div>
+                <span class="admin-tag">ADMIN</span>
+              </div>
+
+              <form class="inline-form" (ngSubmit)="registerDevice()">
+                <div class="form-group">
+                  <label for="deviceId">Device ID</label>
+                  <input
+                    id="deviceId"
+                    name="deviceId"
+                    [(ngModel)]="newDeviceId"
+                    placeholder="e.g. ESP32-ENTRANCE-01"
+                    required
+                  >
+                </div>
+
+                <div class="form-group">
+                  <label for="deviceLocation">Location</label>
+                  <input
+                    id="deviceLocation"
+                    name="deviceLocation"
+                    [(ngModel)]="newDeviceLocation"
+                    placeholder="e.g. Main entrance"
+                  >
+                </div>
+
+                <button class="primary-button" type="submit" [disabled]="actionLoading">
+                  + Register device
+                </button>
+              </form>
+            </div>
+          }
+
+          <div class="content-card">
+            <div class="card-heading">
+              <div>
+                <h3>Registered IoT devices</h3>
+                <p>Device connectivity based on the latest heartbeat.</p>
+              </div>
+              <span class="result-count">{{ filteredDevices.length }} devices</span>
+            </div>
+
+            <div class="filter-row">
+              <input
+                type="search"
+                name="deviceSearch"
+                [(ngModel)]="deviceSearchText"
+                placeholder="Search device or location..."
+              >
+            </div>
+
+            <div class="device-grid">
+              @for (device of filteredDevices; track device._id) {
+                <div class="device-card">
+                  <div class="device-card-header">
+                    <div class="device-icon">⌘</div>
+                    <span class="status-badge" [class.online]="device.status === 'ONLINE'" [class.offline]="device.status === 'OFFLINE'">
+                      {{ device.status }}
+                    </span>
+                  </div>
+
+                  <h3>{{ device.deviceId }}</h3>
+                  <p class="device-location">⌖ {{ device.location }}</p>
+
+                  <div class="device-metrics">
+                    <div>
+                      <span>Wi-Fi</span>
+                      <strong [class.green-text]="device.wifiStatus === 'CONNECTED'" [class.red-text]="device.wifiStatus === 'DISCONNECTED'">
+                        {{ device.wifiStatus }}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>RFID Reader</span>
+                      <strong [class.green-text]="device.readerStatus === 'CONNECTED'" [class.red-text]="device.readerStatus === 'DISCONNECTED'">
+                        {{ device.readerStatus }}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div class="device-last-seen">
+                    Last heartbeat:
+                    {{ device.lastSeen ? (device.lastSeen | date:'medium') : 'Never' }}
+                  </div>
+                </div>
+              } @empty {
+                <div class="empty-state full-width">No registered devices found.</div>
+              }
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- USER MANAGEMENT -->
+      @if (activeSection === 'User Management' && isAdmin) {
+        <section class="page-content">
+          <div class="section-intro">
+            <div>
+              <p class="eyebrow">ADMINISTRATION</p>
+              <h2>User Management</h2>
+              <p>Create staff accounts to give team members access to CyberGuard.</p>
+            </div>
+            <span class="admin-tag">ADMIN ONLY</span>
+          </div>
+
+          <div class="content-card staff-form-card">
+            <div class="card-heading">
+              <div>
+                <h3>Create a staff account</h3>
+                <p>New accounts are automatically assigned the STAFF role.</p>
+              </div>
+              <div class="staff-icon">♙</div>
+            </div>
+
+            <form class="staff-form" (ngSubmit)="createStaff()">
+              <div class="form-group">
+                <label for="staffFullName">Full name</label>
+                <input
+                  id="staffFullName"
+                  name="staffFullName"
+                  [(ngModel)]="newStaffFullName"
+                  placeholder="Enter staff member's full name"
+                  maxlength="100"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="staffEmail">Email address</label>
+                <input
+                  id="staffEmail"
+                  name="staffEmail"
+                  type="email"
+                  [(ngModel)]="newStaffEmail"
+                  placeholder="staff@example.com"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="staffPassword">Temporary password</label>
+                <input
+                  id="staffPassword"
+                  name="staffPassword"
+                  type="password"
+                  [(ngModel)]="newStaffPassword"
+                  placeholder="At least 6 characters"
+                  minlength="6"
+                  maxlength="128"
+                  required
+                >
+              </div>
+
+              <button class="primary-button" type="submit" [disabled]="actionLoading">
+                + Create staff account
+              </button>
+            </form>
+
+            <div class="permission-note">
+              <span>ⓘ</span>
+              Staff accounts can view cards, access logs, alerts and devices.
+              They cannot perform administrative actions.
+            </div>
+          </div>
+        </section>
+      }
+
+      <footer class="main-footer">
+        <span>CyberGuard IoT Security Platform</span>
+        <span>Connected to CyberGuard API</span>
+      </footer>
+    </main>
+  </div>
+}
