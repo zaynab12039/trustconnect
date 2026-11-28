@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "cyberguard": {
+    "trustconnect": {
       "projectType": "application",
       "schematics": {},
       "root": "",
