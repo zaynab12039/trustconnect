@@ -1,0 +1,353 @@
+
+<div class="section-intro">
+  <div>
+    <h2>RFID Card Management</h2>
+    <p>Register, monitor, activate, and block RFID access cards.</p>
+  </div>
+</div>
+
+<!-- CARD STATISTICS -->
+
+<div class="stats-grid compact-stats">
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Total Cards</span>
+      <div class="stat-icon blue">💳</div>
+    </div>
+    <div class="stat-value">{{ totalCards }}</div>
+    <div class="stat-description">Registered RFID cards</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Active Cards</span>
+      <div class="stat-icon green">✓</div>
+    </div>
+    <div class="stat-value">{{ activeCards }}</div>
+    <div class="stat-description">Cards with access enabled</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Blocked Cards</span>
+      <div class="stat-icon red">⊘</div>
+    </div>
+    <div class="stat-value">{{ blockedCards }}</div>
+    <div class="stat-description">Cards with access disabled</div>
+  </div>
+
+</div>
+
+<!-- PENDING RFID SCANS -->
+
+@if (isAdmin) {
+  <div class="content-card pending-scans-card">
+
+    <div class="card-heading">
+      <div>
+        <h3>Pending RFID Scans</h3>
+        <p>
+          Newly detected RFID cards waiting to be assigned to an owner.
+        </p>
+      </div>
+
+      <span class="heading-icon">📡</span>
+    </div>
+
+    <div class="pending-summary">
+      <span class="status-badge status-pending">
+        {{ pendingScans.length }} Pending
+      </span>
+
+      <span class="pending-refresh-info">
+        Automatic detection every 3 seconds
+      </span>
+    </div>
+
+    @if (pendingScans.length > 0) {
+
+      <div class="pending-scans-list">
+
+        @for (scan of pendingScans; track scan._id) {
+
+          <div class="pending-scan-item">
+
+            <div class="pending-scan-info">
+
+              <div class="pending-scan-icon">
+                💳
+              </div>
+
+              <div class="pending-scan-details">
+                <span class="pending-label">Detected RFID UID</span>
+
+                <strong class="mono">{{ scan.uid }}</strong>
+
+                <div class="pending-metadata">
+                  <span>Device: {{ scan.deviceId }}</span>
+                  <span>Location: {{ scan.location }}</span>
+                  <span>Scans: {{ scan.scanCount }}</span>
+                </div>
+
+                <span class="pending-date">
+                  Last detected:
+                  {{ scan.lastSeen | date:'medium' }}
+                </span>
+              </div>
+
+            </div>
+
+            <div class="pending-registration">
+
+              <div class="form-group">
+                <label [for]="'owner-' + scan._id">
+                  Assign Owner
+                </label>
+
+                <input
+                  [id]="'owner-' + scan._id"
+                  type="text"
+                  [name]="'owner-' + scan._id"
+                  [(ngModel)]="ownerNames[scan.uid]"
+                  placeholder="Enter owner's name"
+                  maxlength="100"
+                  required
+                />
+              </div>
+
+              <button
+                type="button"
+                class="primary-button"
+                [disabled]="registeringPendingUid !== null"
+                (click)="registerPendingCard(scan)"
+              >
+                {{
+                  registeringPendingUid === scan.uid
+                    ? 'Registering...'
+                    : 'Register Card'
+                }}
+              </button>
+
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+    } @else {
+
+      <div class="empty-state pending-empty-state">
+        <div class="empty-icon">📡</div>
+        <h3>No New RFID Cards Detected</h3>
+        <p>
+          Scan an unregistered RFID card using your ESP32 reader.
+          Its UID will appear here automatically.
+        </p>
+      </div>
+
+    }
+
+  </div>
+}
+
+<!-- MANUAL CARD REGISTRATION -->
+
+@if (isAdmin) {
+
+  <div class="content-card form-card">
+
+    <div class="card-heading">
+      <div>
+        <h3>Register New RFID Card Manually</h3>
+        <p>Add a card by entering its UID and assigning an owner.</p>
+      </div>
+
+      <span class="heading-icon">＋</span>
+    </div>
+
+    <form class="inline-form" (ngSubmit)="registerCard()">
+
+      <div class="form-group">
+        <label for="cardUid">RFID Card UID</label>
+
+        <input
+          id="cardUid"
+          type="text"
+          name="cardUid"
+          [(ngModel)]="newCardUid"
+          placeholder="Example: A1B2C3D4"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="cardOwner">Owner Name</label>
+
+        <input
+          id="cardOwner"
+          type="text"
+          name="cardOwner"
+          [(ngModel)]="newCardOwner"
+          placeholder="Enter card owner's name"
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="primary-button"
+        [disabled]="actionLoading"
+      >
+        {{ actionLoading ? 'Processing...' : '+ Register Card' }}
+      </button>
+
+    </form>
+
+  </div>
+
+}
+
+<!-- REGISTERED CARDS -->
+
+<div class="content-card">
+
+  <div class="card-heading">
+    <div>
+      <h3>Registered Cards</h3>
+      <p>View and manage all registered RFID cards.</p>
+    </div>
+  </div>
+
+  <div class="filter-row">
+
+    <div class="search-box">
+      <span>⌕</span>
+
+      <input
+        type="text"
+        [(ngModel)]="cardSearchText"
+        placeholder="Search by UID or owner..."
+      />
+    </div>
+
+    <select
+      [(ngModel)]="cardStatusFilter"
+      aria-label="Filter cards by status"
+    >
+      <option value="All">All Statuses</option>
+      <option value="ACTIVE">Active</option>
+      <option value="BLOCKED">Blocked</option>
+    </select>
+
+  </div>
+
+  <div class="result-count">
+    Showing {{ filteredCards.length }} of {{ totalCards }} cards
+  </div>
+
+  <div class="table-wrapper">
+
+    <table class="data-table">
+
+      <thead>
+        <tr>
+          <th>RFID UID</th>
+          <th>Owner</th>
+          <th>Registration Date</th>
+          <th>Status</th>
+
+          @if (isAdmin) {
+            <th>Actions</th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (card of filteredCards; track card._id) {
+
+          <tr>
+
+            <td class="mono">{{ card.uid }}</td>
+
+            <td>{{ card.ownerName }}</td>
+
+            <td>{{ card.createdAt | date:'mediumDate' }}</td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.status-active]="card.status === 'ACTIVE'"
+                [class.status-blocked]="card.status === 'BLOCKED'"
+              >
+                {{ card.status }}
+              </span>
+            </td>
+
+            @if (isAdmin) {
+
+              <td>
+
+                <div class="table-actions">
+
+                  <button
+                    type="button"
+                    class="small-button"
+                    [class.danger-button]="card.status === 'ACTIVE'"
+                    [disabled]="actionLoading"
+                    (click)="toggleCardStatus(card)"
+                  >
+                    {{ card.status === 'ACTIVE' ? 'Block' : 'Activate' }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="small-button danger-button"
+                    [disabled]="actionLoading"
+                    (click)="deleteCard(card)"
+                  >
+                    Delete
+                  </button>
+
+                </div>
+
+              </td>
+
+            }
+
+          </tr>
+
+        } @empty {
+
+          <tr>
+            <td [attr.colspan]="isAdmin ? 5 : 4">
+
+              <div class="empty-state">
+                <div class="empty-icon">💳</div>
+
+                <h3>No RFID cards found</h3>
+
+                <p>
+                  @if (cardSearchText || cardStatusFilter !== 'All') {
+                    Try changing your search or filter.
+                  } @else {
+                    Registered RFID cards will appear here.
+                  }
+                </p>
+              </div>
+
+            </td>
+          </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

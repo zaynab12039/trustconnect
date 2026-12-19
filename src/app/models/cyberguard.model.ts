@@ -7,6 +7,18 @@ export interface RfidCard {
   createdAt: string;
 }
 
+export interface PendingRfidScan {
+  _id: string;
+  uid: string;
+  deviceId: string;
+  location: string;
+  scanCount: number;
+  firstSeen: string;
+  lastSeen: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AccessLog {
   _id: string;
   uid: string;

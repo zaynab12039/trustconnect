@@ -1,0 +1,246 @@
+
+<div class="page-content">
+
+  <section class="welcome-section">
+    <div>
+      <p class="eyebrow">OVERVIEW</p>
+      <h2>Security Dashboard</h2>
+      <p>Monitor your RFID access system and connected IoT devices.</p>
+    </div>
+
+    <span class="role-badge">LIVE MONITORING</span>
+  </section>
+
+  @if (loading) {
+    <div class="dashboard-loading">
+      <span class="loading-spinner"></span>
+      Loading dashboard information...
+    </div>
+  }
+
+  <!-- MAIN STATISTICS -->
+  <section class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Total RFID Cards</span>
+        <span class="stat-icon purple">▤</span>
+      </div>
+      <div class="stat-value">{{ totalCards }}</div>
+      <div class="stat-description">
+        <span class="green-text">{{ activeCards }} active</span>
+        ·
+        <span class="red-text">{{ blockedCards }} blocked</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Access Events</span>
+        <span class="stat-icon blue">≡</span>
+      </div>
+      <div class="stat-value">{{ totalAccessLogs }}</div>
+      <div class="stat-description">
+        <span class="green-text">{{ grantedAccess }} granted</span>
+        ·
+        <span class="red-text">{{ deniedAccess }} denied</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Security Alerts</span>
+        <span class="stat-icon red">⚠</span>
+      </div>
+      <div class="stat-value">{{ unresolvedAlerts }}</div>
+      <div class="stat-description">
+        {{ resolvedAlerts }} resolved alerts
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">IoT Devices</span>
+        <span class="stat-icon green">▣</span>
+      </div>
+      <div class="stat-value">{{ onlineDevices }}</div>
+      <div class="stat-description">
+        <span class="green-text">{{ onlineDevices }} online</span>
+        ·
+        <span class="red-text">{{ offlineDevices }} offline</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- RECENT ACTIVITY AND ALERTS -->
+  <section class="overview-grid">
+
+    <div class="content-card">
+      <div class="card-heading">
+        <div>
+          <h3>Recent Access Activity</h3>
+          <p>Latest RFID access events</p>
+        </div>
+
+        <span class="result-count">
+          {{ totalAccessLogs }} events
+        </span>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Card UID</th>
+              <th>Owner</th>
+              <th>Device</th>
+              <th>Access</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (log of recentLogs; track log._id) {
+              <tr>
+                <td class="mono">{{ log.uid }}</td>
+                <td>{{ log.ownerName }}</td>
+                <td>{{ log.deviceId }}</td>
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.granted]="log.access === 'GRANTED'"
+                    [class.denied]="log.access === 'DENIED'"
+                  >
+                    {{ log.access }}
+                  </span>
+                </td>
+                <td>{{ log.createdAt | date:'short' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-state">
+                  No access activity available.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <div class="card-heading">
+        <div>
+          <h3>Recent Security Alerts</h3>
+          <p>Latest security notifications</p>
+        </div>
+
+        <span class="result-count">
+          {{ unresolvedAlerts }} unresolved
+        </span>
+      </div>
+
+      <div class="activity-list">
+        @for (alert of recentAlerts; track alert._id) {
+          <div class="activity-item">
+            <div class="activity-icon">⚠</div>
+
+            <div class="activity-details">
+              <strong>
+                {{ alert.reason || 'Security alert' }}
+              </strong>
+
+              <span>
+                {{ alert.ownerName || 'Unknown card' }}
+                ·
+                {{ alert.deviceId }}
+              </span>
+
+              <span>
+                Card UID: {{ alert.uid }}
+              </span>
+
+              <span class="activity-date">
+                {{ alert.createdAt | date:'medium' }}
+              </span>
+            </div>
+
+            <span
+              class="status-badge"
+              [class.unresolved]="alert.status === 'UNRESOLVED'"
+              [class.resolved]="alert.status === 'RESOLVED'"
+            >
+              {{ alert.status }}
+            </span>
+          </div>
+        } @empty {
+          <div class="empty-state">
+            No security alerts available.
+          </div>
+        }
+      </div>
+    </div>
+
+  </section>
+
+  <!-- RFID AND DEVICE OVERVIEW -->
+  <section class="overview-grid lower-grid">
+
+    <div class="content-card">
+      <div class="card-heading">
+        <div>
+          <h3>RFID Card Overview</h3>
+          <p>Card registration and status summary</p>
+        </div>
+        <span class="stat-icon purple">▤</span>
+      </div>
+
+      <div class="mini-stats">
+        <div>
+          <span class="mini-stat-number">{{ totalCards }}</span>
+          <span class="mini-stat-label">Total Cards</span>
+        </div>
+
+        <div>
+          <span class="mini-stat-number green-text">{{ activeCards }}</span>
+          <span class="mini-stat-label">Active</span>
+        </div>
+
+        <div>
+          <span class="mini-stat-number red-text">{{ blockedCards }}</span>
+          <span class="mini-stat-label">Blocked</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <div class="card-heading">
+        <div>
+          <h3>Device Overview</h3>
+          <p>Connected IoT infrastructure</p>
+        </div>
+        <span class="stat-icon green">▣</span>
+      </div>
+
+      <div class="mini-stats">
+        <div>
+          <span class="mini-stat-number">{{ totalDevices }}</span>
+          <span class="mini-stat-label">Total Devices</span>
+        </div>
+
+        <div>
+          <span class="mini-stat-number green-text">{{ onlineDevices }}</span>
+          <span class="mini-stat-label">Online</span>
+        </div>
+
+        <div>
+          <span class="mini-stat-number red-text">{{ offlineDevices }}</span>
+          <span class="mini-stat-label">Offline</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</div>

@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 
 import {
   RfidCard,
+  PendingRfidScan,
   AccessLog,
   SecurityAlert,
   Device,
@@ -57,6 +58,14 @@ export class CyberGuardApiService {
     );
   }
 
+  // PENDING RFID SCANS
+
+  getPendingRfidScans(): Observable<ApiResult<PendingRfidScan[]>> {
+    return this.http.get<ApiResult<PendingRfidScan[]>>(
+      `${this.apiUrl}/access/pending-scans`
+    );
+  }
+
   // ACCESS LOGS
 
   getAccessLogs(): Observable<ApiResult<AccessLog[]>> {
@@ -88,9 +97,7 @@ export class CyberGuardApiService {
     );
   }
 
-  registerDevice(
-    device: RegisterDeviceRequest
-  ): Observable<ApiResult<Device>> {
+  registerDevice(device: RegisterDeviceRequest): Observable<ApiResult<Device>> {
     return this.http.post<ApiResult<Device>>(
       `${this.apiUrl}/devices`,
       device
@@ -99,9 +106,7 @@ export class CyberGuardApiService {
 
   // STAFF MANAGEMENT
 
-  createStaff(
-    staff: CreateStaffRequest
-  ): Observable<ApiResult<AuthUser>> {
+  createStaff(staff: CreateStaffRequest): Observable<ApiResult<AuthUser>> {
     return this.http.post<ApiResult<AuthUser>>(
       `${this.apiUrl}/auth/staff`,
       staff

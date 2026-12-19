@@ -1,0 +1,142 @@
+<div class="section-intro">
+  <div>
+    <h2>Access Logs</h2>
+    <p>Monitor and review all RFID access attempts across your facilities.</p>
+  </div>
+</div>
+
+<div class="stats-grid compact-stats">
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Total Events</span>
+      <div class="stat-icon blue">📋</div>
+    </div>
+    <div class="stat-value">{{ totalLogs }}</div>
+    <div class="stat-description">Recorded access attempts</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Granted Access</span>
+      <div class="stat-icon green">✓</div>
+    </div>
+    <div class="stat-value">{{ grantedAccess }}</div>
+    <div class="stat-description">Successfully authorized entries</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Denied Access</span>
+      <div class="stat-icon red">✕</div>
+    </div>
+    <div class="stat-value">{{ deniedAccess }}</div>
+    <div class="stat-description">Rejected access attempts</div>
+  </div>
+
+</div>
+
+<div class="content-card">
+
+  <div class="card-heading">
+    <div>
+      <h3>Access Event History</h3>
+      <p>Detailed history of RFID card activity.</p>
+    </div>
+    <span class="heading-icon">◷</span>
+  </div>
+
+  <div class="filter-row">
+
+    <div class="search-box">
+      <span>⌕</span>
+      <input
+        type="text"
+        [(ngModel)]="logSearchText"
+        placeholder="Search UID, owner, device, location..."
+      />
+    </div>
+
+    <select
+      [(ngModel)]="logAccessFilter"
+      aria-label="Filter access logs"
+    >
+      <option value="All">All Events</option>
+      <option value="GRANTED">Granted</option>
+      <option value="DENIED">Denied</option>
+    </select>
+
+  </div>
+
+  <div class="result-count">
+    Showing {{ filteredAccessLogs.length }} of {{ totalLogs }} events
+  </div>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+
+      <thead>
+        <tr>
+          <th>Date & Time</th>
+          <th>Card UID</th>
+          <th>Owner</th>
+          <th>Device</th>
+          <th>Location</th>
+          <th>Access Result</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (log of filteredAccessLogs; track log._id) {
+          <tr>
+            <td class="date-cell">
+              {{ log.createdAt | date:'medium' }}
+            </td>
+
+            <td class="mono">{{ log.uid }}</td>
+
+            <td>{{ log.ownerName }}</td>
+
+            <td>{{ log.deviceId }}</td>
+
+            <td>{{ log.location }}</td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.status-granted]="log.access === 'GRANTED'"
+                [class.status-denied]="log.access === 'DENIED'"
+              >
+                <span class="status-dot"></span>
+                {{ log.access }}
+              </span>
+            </td>
+
+            <td class="reason-cell">
+              {{ log.reason || '—' }}
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7">
+              <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <h3>No access logs found</h3>
+                <p>
+                  @if (logSearchText || logAccessFilter !== 'All') {
+                    Try changing your search or filter.
+                  } @else {
+                    RFID access events will appear here when recorded.
+                  }
+                </p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+
+    </table>
+  </div>
+
+</div>

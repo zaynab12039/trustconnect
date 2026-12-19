@@ -1,0 +1,27 @@
+
+<header class="topbar">
+  <div class="topbar-title">
+    <div class="breadcrumb">
+      TrustConnect <span>/</span> {{ activeSection }}
+    </div>
+
+    <h1>{{ activeSection }}</h1>
+  </div>
+
+  <div class="topbar-actions">
+    <div class="connection-indicator">
+      <span class="status-dot"></span>
+      <span>Management Console</span>
+    </div>
+
+    <button
+      type="button"
+      class="refresh-button"
+      [disabled]="loading"
+      (click)="refresh()"
+    >
+      <span>{{ loading ? '↻' : '⟳' }}</span>
+      {{ loading ? 'Refreshing...' : 'Refresh' }}
+    </button>
+  </div>
+</header>

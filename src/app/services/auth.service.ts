@@ -1,17 +1,29 @@
-
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {
   BehaviorSubject,
   Observable,
-  finalize,
-  tap
+  from,
+  map,
+  switchMap,
+  tap,
+  catchError,
+  throwError,
+  finalize
 } from 'rxjs';
+
+import {
+  signInWithEmailAndPassword,
+  signOut
+} from 'firebase/auth';
+
+import { firebaseAuth } from './firebase';
 
 import {
   AuthUser,
   LoginRequest,
-  LoginResponse
+  LoginResponse,
+  ApiResponse
 } from '../models/auth.model';
 
 @Injectable({
@@ -33,33 +45,57 @@ export class AuthService {
   constructor(private http: HttpClient) {}
 
   login(credentials: LoginRequest): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(
-      `${this.apiUrl}/login`,
-      credentials
+    return from(
+      signInWithEmailAndPassword(
+        firebaseAuth,
+        credentials.email,
+        credentials.password
+      )
     ).pipe(
-      tap(response => {
-        if (response.success && response.data) {
-          sessionStorage.setItem(
-            this.tokenKey,
-            response.data.token
-          );
+      switchMap(userCredential =>
+        from(userCredential.user.getIdToken())
+      ),
+      switchMap(token => {
+        sessionStorage.setItem(this.tokenKey, token);
 
-          sessionStorage.setItem(
-            this.userKey,
-            JSON.stringify(response.data.user)
-          );
+        return this.http.get<ApiResponse<{ user: AuthUser }>>(
+          `${this.apiUrl}/me`
+        ).pipe(
+          map(response => {
+            const user = response.data?.user;
 
-          this.currentUserSubject.next(response.data.user);
-        }
+            if (!response.success || !user) {
+              throw new Error('Unable to retrieve your user profile.');
+            }
+
+            sessionStorage.setItem(
+              this.userKey,
+              JSON.stringify(user)
+            );
+
+            this.currentUserSubject.next(user);
+
+            return {
+              success: true,
+              message: response.message || 'Login successful.',
+              data: {
+                token,
+                user
+              }
+            };
+          }),
+          catchError(error => {
+            this.clearSession();
+            void signOut(firebaseAuth);
+            return throwError(() => error);
+          })
+        );
       })
     );
   }
 
-  logout(): Observable<any> {
-    return this.http.post(
-      `${this.apiUrl}/logout`,
-      {}
-    ).pipe(
+  logout(): Observable<void> {
+    return from(signOut(firebaseAuth)).pipe(
       finalize(() => this.clearSession())
     );
   }

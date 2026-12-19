@@ -1,5 +1,20 @@
 
-/* CyberGuard IoT - Global Styles */
+:root {
+  color-scheme: dark;
+
+  --background: #081321;
+  --surface: #101e30;
+  --border: #23364d;
+
+  --text: #e8f0fa;
+  --muted: #91a4ba;
+
+  --cyan: #22d3ee;
+  --green: #22c55e;
+  --red: #ef4444;
+
+  --font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
 
 * {
   box-sizing: border-box;
@@ -7,19 +22,17 @@
 
 html {
   min-height: 100%;
-  background: #080f1c;
   scroll-behavior: smooth;
 }
 
 body {
-  min-width: 320px;
-  min-height: 100vh;
   margin: 0;
-  background: #080f1c;
-  color: #e5edf8;
-  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font-family);
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -35,11 +48,18 @@ button {
 
 button:disabled {
   cursor: not-allowed;
+  opacity: 0.6;
+}
+
+input,
+select,
+textarea {
+  color: var(--text);
 }
 
 ::selection {
-  color: #071522;
-  background: #36d5ed;
+  background: rgba(34, 211, 238, 0.25);
+  color: #ffffff;
 }
 
 ::-webkit-scrollbar {
@@ -48,14 +68,14 @@ button:disabled {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b1728;
+  background: var(--background);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #29415d;
+  background: #31465f;
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3c668b;
+  background: #46617f;
 }

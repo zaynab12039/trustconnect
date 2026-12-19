@@ -1,0 +1,73 @@
+
+<div class="login-page">
+  <div class="login-background"></div>
+
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-icon">🛡️</div>
+      <h1>TrustConnect</h1>
+      <p>Connect. Secure. Monitor.</p>
+    </div>
+
+    <div class="login-heading">
+      <h2>Welcome back</h2>
+      <p>Sign in to access your security dashboard.</p>
+    </div>
+
+    @if (errorMessage) {
+      <div class="alert-message error-message">
+        <span>⚠️</span>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <form (ngSubmit)="submitLogin()">
+      <div class="form-group">
+        <label for="loginEmail">Email address</label>
+        <input
+          id="loginEmail"
+          type="email"
+          name="email"
+          [(ngModel)]="loginEmail"
+          placeholder="Enter your email"
+          autocomplete="username"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input
+          id="loginPassword"
+          type="password"
+          name="password"
+          [(ngModel)]="loginPassword"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="primary-button login-button"
+        [disabled]="loginLoading || !loginEmail.trim() || !loginPassword"
+      >
+        @if (loginLoading) {
+          Signing in...
+        } @else {
+          Sign in securely
+        }
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <span>🔒</span>
+      <span>Secure authentication · TrustConnect Platform</span>
+    </div>
+  </div>
+
+  <div class="login-copyright">
+    © 2026 TrustConnect. All rights reserved.
+  </div>
+</div>

@@ -1,0 +1,220 @@
+
+<div class="section-intro">
+  <div>
+    <h2>Device Monitoring</h2>
+    <p>Monitor ESP32 devices and their RFID reader connectivity.</p>
+  </div>
+
+  <div class="monitoring-indicator">
+    <span class="live-dot"></span>
+    Device Monitoring
+  </div>
+</div>
+
+<div class="stats-grid compact-stats">
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Total Devices</span>
+      <div class="stat-icon blue">▣</div>
+    </div>
+    <div class="stat-value">{{ totalDevices }}</div>
+    <div class="stat-description">Registered IoT devices</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Online Devices</span>
+      <div class="stat-icon green">✓</div>
+    </div>
+    <div class="stat-value">{{ onlineDevices }}</div>
+    <div class="stat-description">Currently connected devices</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Offline Devices</span>
+      <div class="stat-icon red">!</div>
+    </div>
+    <div class="stat-value">{{ offlineDevices }}</div>
+    <div class="stat-description">Disconnected devices</div>
+  </div>
+
+</div>
+
+@if (isAdmin) {
+  <div class="content-card form-card">
+
+    <div class="card-heading">
+      <div>
+        <h3>Register New Device</h3>
+        <p>Add an ESP32 device to the monitoring system.</p>
+      </div>
+      <span class="heading-icon">＋</span>
+    </div>
+
+    <form class="inline-form" (ngSubmit)="registerDevice()">
+
+      <div class="form-group">
+        <label for="deviceId">Device ID</label>
+        <input
+          id="deviceId"
+          type="text"
+          name="deviceId"
+          [(ngModel)]="newDeviceId"
+          placeholder="Example: ESP32-001"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="deviceLocation">Device Location</label>
+        <input
+          id="deviceLocation"
+          type="text"
+          name="deviceLocation"
+          [(ngModel)]="newDeviceLocation"
+          placeholder="Example: Main Entrance"
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="primary-button"
+        [disabled]="actionLoading"
+      >
+        {{ actionLoading ? 'Processing...' : '+ Register Device' }}
+      </button>
+
+    </form>
+
+  </div>
+}
+
+<div class="content-card">
+
+  <div class="card-heading">
+    <div>
+      <h3>Registered IoT Devices</h3>
+      <p>Connection and hardware status of registered devices.</p>
+    </div>
+  </div>
+
+  <div class="filter-row">
+
+    <div class="search-box">
+      <span>⌕</span>
+      <input
+        type="text"
+        [(ngModel)]="deviceSearchText"
+        placeholder="Search device ID or location..."
+      />
+    </div>
+
+    <select
+      [(ngModel)]="deviceStatusFilter"
+      aria-label="Filter devices by status"
+    >
+      <option value="All">All Devices</option>
+      <option value="ONLINE">Online</option>
+      <option value="OFFLINE">Offline</option>
+    </select>
+
+  </div>
+
+  <div class="result-count">
+    Showing {{ filteredDevices.length }} of {{ totalDevices }} devices
+  </div>
+
+  <div class="devices-grid">
+
+    @for (device of filteredDevices; track device._id) {
+      <div class="device-card">
+
+        <div class="device-card-header">
+
+          <div class="device-icon">▣</div>
+
+          <span
+            class="status-badge"
+            [class.status-online]="device.status === 'ONLINE'"
+            [class.status-offline]="device.status === 'OFFLINE'"
+          >
+            <span class="status-dot"></span>
+            {{ device.status }}
+          </span>
+
+        </div>
+
+        <div class="device-info">
+          <h3>{{ device.deviceId }}</h3>
+          <p>📍 {{ device.location }}</p>
+        </div>
+
+        <div class="device-divider"></div>
+
+        <div class="connection-list">
+
+          <div class="connection-item">
+            <div>
+              <span class="connection-icon">⌁</span>
+              <span>Wi-Fi Connection</span>
+            </div>
+
+            <span
+              class="connection-status"
+              [class.connected]="device.wifiStatus === 'CONNECTED'"
+              [class.disconnected]="device.wifiStatus === 'DISCONNECTED'"
+            >
+              {{ device.wifiStatus }}
+            </span>
+          </div>
+
+          <div class="connection-item">
+            <div>
+              <span class="connection-icon">▤</span>
+              <span>RFID Reader</span>
+            </div>
+
+            <span
+              class="connection-status"
+              [class.connected]="device.readerStatus === 'CONNECTED'"
+              [class.disconnected]="device.readerStatus === 'DISCONNECTED'"
+            >
+              {{ device.readerStatus }}
+            </span>
+          </div>
+
+        </div>
+
+        <div class="device-footer">
+          <span>Last Seen</span>
+
+          <strong>
+            @if (device.lastSeen) {
+              {{ device.lastSeen | date:'medium' }}
+            } @else {
+              Never
+            }
+          </strong>
+        </div>
+
+      </div>
+    } @empty {
+      <div class="empty-state">
+        <div class="empty-icon">▣</div>
+        <h3>No devices found</h3>
+        <p>
+          @if (deviceSearchText || deviceStatusFilter !== 'All') {
+            Try changing your search or filter.
+          } @else {
+            Registered IoT devices will appear here.
+          }
+        </p>
+      </div>
+    }
+
+  </div>
+
+</div>

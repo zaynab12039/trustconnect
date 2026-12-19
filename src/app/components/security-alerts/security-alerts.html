@@ -1,0 +1,181 @@
+
+<div class="section-intro">
+  <div>
+    <h2>Security Alerts</h2>
+    <p>Monitor suspicious access attempts and security incidents.</p>
+  </div>
+
+  <div class="alert-priority">
+    <span class="priority-dot"></span>
+    High Priority Monitoring
+  </div>
+</div>
+
+<div class="stats-grid compact-stats">
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Total Alerts</span>
+      <div class="stat-icon blue">🔔</div>
+    </div>
+    <div class="stat-value">{{ totalAlerts }}</div>
+    <div class="stat-description">Recorded security incidents</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Unresolved</span>
+      <div class="stat-icon red">!</div>
+    </div>
+    <div class="stat-value">{{ unresolvedAlerts }}</div>
+    <div class="stat-description">Require administrator attention</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Resolved</span>
+      <div class="stat-icon green">✓</div>
+    </div>
+    <div class="stat-value">{{ resolvedAlerts }}</div>
+    <div class="stat-description">Successfully handled alerts</div>
+  </div>
+
+</div>
+
+<div class="content-card">
+
+  <div class="card-heading">
+    <div>
+      <h3>Security Incident History</h3>
+      <p>Review and manage reported security incidents.</p>
+    </div>
+    <span class="heading-icon">⚠</span>
+  </div>
+
+  <div class="filter-row">
+
+    <div class="search-box">
+      <span>⌕</span>
+      <input
+        type="text"
+        [(ngModel)]="alertSearchText"
+        placeholder="Search UID, owner, device, location..."
+      />
+    </div>
+
+    <select
+      [(ngModel)]="alertStatusFilter"
+      aria-label="Filter security alerts"
+    >
+      <option value="All">All Alerts</option>
+      <option value="UNRESOLVED">Unresolved</option>
+      <option value="RESOLVED">Resolved</option>
+    </select>
+
+  </div>
+
+  <div class="result-count">
+    Showing {{ filteredAlerts.length }} of {{ totalAlerts }} alerts
+  </div>
+
+  <div class="alerts-list">
+
+    @for (alert of filteredAlerts; track alert._id) {
+      <div
+        class="alert-card"
+        [class.alert-unresolved]="alert.status === 'UNRESOLVED'"
+        [class.alert-resolved]="alert.status === 'RESOLVED'"
+      >
+
+        <div class="alert-indicator">
+          @if (alert.status === 'UNRESOLVED') {
+            <span class="alert-icon unresolved-icon">!</span>
+          } @else {
+            <span class="alert-icon resolved-icon">✓</span>
+          }
+        </div>
+
+        <div class="alert-main">
+
+          <div class="alert-heading">
+            <div>
+              <h4>Unauthorized Access Attempt</h4>
+              <p class="alert-date">
+                {{ alert.createdAt | date:'medium' }}
+              </p>
+            </div>
+
+            <div class="alert-badges">
+              <span class="priority-badge">HIGH</span>
+
+              <span
+                class="status-badge"
+                [class.status-unresolved]="alert.status === 'UNRESOLVED'"
+                [class.status-resolved]="alert.status === 'RESOLVED'"
+              >
+                {{ alert.status }}
+              </span>
+            </div>
+          </div>
+
+          <div class="alert-details">
+
+            <div class="detail-item">
+              <span class="detail-label">Card UID</span>
+              <span class="detail-value mono">{{ alert.uid }}</span>
+            </div>
+
+            <div class="detail-item">
+              <span class="detail-label">Owner</span>
+              <span class="detail-value">{{ alert.ownerName }}</span>
+            </div>
+
+            <div class="detail-item">
+              <span class="detail-label">Device</span>
+              <span class="detail-value">{{ alert.deviceId }}</span>
+            </div>
+
+            <div class="detail-item">
+              <span class="detail-label">Location</span>
+              <span class="detail-value">{{ alert.location }}</span>
+            </div>
+
+          </div>
+
+          <div class="alert-reason">
+            <span>Reason:</span>
+            {{ alert.reason }}
+          </div>
+
+          @if (isAdmin && alert.status === 'UNRESOLVED') {
+            <div class="alert-actions">
+              <button
+                type="button"
+                class="resolve-button"
+                [disabled]="actionLoading"
+                (click)="resolveAlert(alert)"
+              >
+                {{ actionLoading ? 'Processing...' : '✓ Mark as Resolved' }}
+              </button>
+            </div>
+          }
+
+        </div>
+      </div>
+    } @empty {
+      <div class="empty-state">
+        <div class="empty-icon">🔔</div>
+        <h3>No security alerts found</h3>
+        <p>
+          @if (alertSearchText || alertStatusFilter !== 'All') {
+            Try changing your search or filter.
+          } @else {
+            Security incidents will appear here when detected.
+          }
+        </p>
+      </div>
+    }
+
+  </div>
+
+</div>

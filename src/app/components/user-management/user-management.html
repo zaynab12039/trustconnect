@@ -1,0 +1,137 @@
+
+<div class="section-intro">
+  <div>
+    <h2>User Management</h2>
+    <p>Create and manage staff access to the TrustConnect platform.</p>
+  </div>
+
+  <div class="admin-indicator">
+    <span class="admin-icon">♙</span>
+    Administrator
+  </div>
+</div>
+
+<div class="user-management-layout">
+
+  <div class="content-card user-form-card">
+
+    <div class="card-heading">
+      <div>
+        <h3>Create Staff Account</h3>
+        <p>Register a new staff member in the system.</p>
+      </div>
+
+      <div class="heading-icon">＋</div>
+    </div>
+
+    <form class="user-form" (ngSubmit)="createStaff()">
+
+      <div class="form-group">
+        <label for="fullName">Full Name</label>
+
+        <input
+          id="fullName"
+          type="text"
+          name="fullName"
+          [(ngModel)]="fullName"
+          placeholder="Enter staff member's full name"
+          autocomplete="name"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="staff@example.com"
+          autocomplete="email"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Temporary Password</label>
+
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Enter a temporary password"
+          autocomplete="new-password"
+          minlength="6"
+          maxlength="128"
+          required
+        />
+
+        <span class="field-hint">
+          Password must contain between 6 and 128 characters.
+        </span>
+      </div>
+
+      <div class="role-information">
+        <div class="role-icon">♙</div>
+
+        <div>
+          <strong>Staff Role</strong>
+          <p>
+            The new account will be assigned the STAFF role automatically.
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        class="primary-button"
+        [disabled]="actionLoading"
+      >
+        {{ actionLoading ? 'Creating Account...' : '+ Create Staff Account' }}
+      </button>
+
+    </form>
+
+  </div>
+
+  <div class="information-column">
+
+    <div class="content-card information-card">
+      <div class="information-icon blue">🛡️</div>
+
+      <h3>Access Control</h3>
+
+      <p>
+        Staff accounts provide access to the monitoring platform according
+        to their assigned permissions.
+      </p>
+    </div>
+
+    <div class="content-card information-card">
+      <div class="information-icon green">✓</div>
+
+      <h3>Administrator Permissions</h3>
+
+      <p>
+        Administrators can manage RFID cards, resolve security alerts,
+        register devices, and create staff accounts.
+      </p>
+    </div>
+
+    <div class="content-card information-card">
+      <div class="information-icon purple">♙</div>
+
+      <h3>Staff Permissions</h3>
+
+      <p>
+        Staff members can access monitoring information and review
+        security activity without administrator-only management actions.
+      </p>
+    </div>
+
+  </div>
+
+</div>

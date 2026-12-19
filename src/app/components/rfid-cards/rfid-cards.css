@@ -1,0 +1,552 @@
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.section-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.section-intro h2 {
+  margin: 0 0 7px;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.section-intro p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.stat-card,
+.content-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+
+.stat-card {
+  padding: 19px;
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.stat-value {
+  color: var(--text);
+  font-size: 27px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.stat-description {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.stat-icon {
+  width: 37px;
+  height: 37px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 17px;
+}
+
+.stat-icon.blue {
+  color: var(--cyan);
+  background: rgba(0, 190, 220, 0.12);
+}
+
+.stat-icon.green {
+  color: var(--green);
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.stat-icon.red {
+  color: var(--red);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.content-card {
+  padding: 22px;
+  margin-bottom: 22px;
+  min-width: 0;
+}
+
+.card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.card-heading h3 {
+  color: var(--text);
+  font-size: 15px;
+  margin: 0 0 5px;
+  font-weight: 650;
+}
+
+.card-heading p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+.heading-icon {
+  color: var(--cyan);
+  font-size: 25px;
+}
+
+.inline-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 15px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.form-group label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.form-group input,
+.filter-row input,
+.filter-row select {
+  width: 100%;
+  min-width: 0;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 12px;
+  color: var(--text);
+  font-size: 12px;
+  outline: none;
+}
+
+.form-group input:focus,
+.filter-row input:focus,
+.filter-row select:focus {
+  border-color: var(--cyan);
+}
+
+.form-group input::placeholder,
+.filter-row input::placeholder {
+  color: var(--muted);
+}
+
+.primary-button {
+  background: var(--cyan);
+  color: #06131c;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 17px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.primary-button:hover {
+  opacity: 0.9;
+}
+
+.primary-button:disabled,
+.small-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.filter-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-box > span {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 19px;
+}
+
+.search-box input {
+  padding-left: 35px;
+}
+
+.filter-row select {
+  width: 170px;
+  cursor: pointer;
+}
+
+.result-count {
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.data-table th {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table td {
+  color: var(--text);
+  font-size: 12px;
+  padding: 15px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.mono {
+  font-family: monospace;
+  color: var(--cyan) !important;
+  font-weight: 600;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 20px;
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.status-active {
+  color: var(--green);
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.status-blocked {
+  color: var(--red);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.table-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.small-button {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 9px;
+  background: transparent;
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.small-button:hover {
+  background: rgba(0, 190, 220, 0.08);
+}
+
+.danger-button {
+  color: var(--red);
+}
+
+.danger-button:hover {
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 35px 15px;
+  white-space: normal;
+}
+
+.empty-icon {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.empty-state h3 {
+  color: var(--text);
+  font-size: 14px;
+  margin: 0 0 7px;
+}
+
+.empty-state p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .inline-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .inline-form .primary-button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .content-card {
+    padding: 16px;
+  }
+
+  .inline-form {
+    grid-template-columns: 1fr;
+  }
+
+  .inline-form .primary-button {
+    grid-column: auto;
+  }
+
+  .filter-row {
+    flex-direction: column;
+  }
+
+  .filter-row select {
+    width: 100%;
+  }
+}
+
+
+/* =========================================
+   PENDING RFID SCANS
+========================================= */
+
+.pending-scans-card {
+  margin-bottom: 24px;
+}
+
+.pending-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.status-pending {
+  background: rgba(245, 158, 11, 0.12);
+  color: #d97706;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.pending-refresh-info {
+  color: var(--text-muted, #94a3b8);
+  font-size: 12px;
+}
+
+.pending-scans-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pending-scan-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 12px;
+  background: var(--card-bg, #ffffff);
+  transition: border-color 0.2s ease;
+}
+
+.pending-scan-item:hover {
+  border-color: var(--primary, #3b82f6);
+}
+
+.pending-scan-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pending-scan-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(59, 130, 246, 0.1);
+  font-size: 21px;
+}
+
+.pending-scan-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pending-label {
+  color: var(--text-muted, #64748b);
+  font-size: 12px;
+}
+
+.pending-scan-details strong {
+  font-size: 15px;
+  color: var(--text-primary, #1e293b);
+  letter-spacing: 0.5px;
+}
+
+.pending-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 4px;
+}
+
+.pending-metadata span {
+  color: var(--text-secondary, #64748b);
+  font-size: 12px;
+}
+
+.pending-date {
+  color: var(--text-muted, #94a3b8);
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.pending-registration {
+  width: min(100%, 300px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pending-registration .form-group {
+  width: 100%;
+}
+
+.pending-registration input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pending-registration .primary-button {
+  width: 100%;
+}
+
+.pending-empty-state {
+  padding: 35px 20px;
+  text-align: center;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+  .pending-scan-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .pending-registration {
+    width: 100%;
+  }
+
+  .pending-summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .pending-scan-item {
+    padding: 15px;
+  }
+
+  .pending-scan-info {
+    gap: 10px;
+  }
+
+  .pending-scan-icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    font-size: 18px;
+  }
+
+  .pending-metadata {
+    flex-direction: column;
+    gap: 5px;
+  }
+}

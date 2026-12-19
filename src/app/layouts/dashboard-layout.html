@@ -1,0 +1,68 @@
+
+<div class="app-shell">
+
+  <app-sidebar
+    [currentUser]="currentUser"
+    [activeSection]="activeSection"
+    [unresolvedAlerts]="unresolvedAlerts"
+    [actionLoading]="actionLoading"
+    (sectionSelected)="setSection($event)"
+    (logoutRequested)="logout()">
+  </app-sidebar>
+
+  <main class="main-area">
+
+    <app-topbar
+      [activeSection]="activeSection"
+      [loading]="loading"
+      (refreshRequested)="refreshData()">
+    </app-topbar>
+
+    <div class="notification-area">
+
+      @if (errorMessage) {
+        <div class="notification error-notification">
+          <span class="notification-icon">!</span>
+          <span>{{ errorMessage }}</span>
+
+          <button
+            type="button"
+            class="notification-close"
+            (click)="dismissMessages()">
+            ×
+          </button>
+        </div>
+      }
+
+      @if (successMessage) {
+        <div class="notification success-notification">
+          <span class="notification-icon">✓</span>
+          <span>{{ successMessage }}</span>
+
+          <button
+            type="button"
+            class="notification-close"
+            (click)="dismissMessages()">
+            ×
+          </button>
+        </div>
+      }
+
+    </div>
+
+    <div class="page-content">
+      <router-outlet></router-outlet>
+    </div>
+
+    <footer class="app-footer">
+      <p>
+        © {{ projectName }} — Connect. Secure. Monitor.
+      </p>
+
+      <span>IoT Access Security & Monitoring Platform</span>
+    </footer>
+
+  </main>
+
+</div>
+

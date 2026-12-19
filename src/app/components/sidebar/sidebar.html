@@ -1,0 +1,103 @@
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🛡️</div>
+    <div>
+      <h2>TrustConnect</h2>
+      <span>CONNECT. SECURE. MONITOR.</span>
+    </div>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <p class="menu-label">MAIN MENU</p>
+
+  <nav class="sidebar-nav">
+    <button
+      type="button"
+      [class.active]="activeSection === 'Dashboard'"
+      (click)="selectSection('Dashboard')"
+    >
+      <span class="nav-icon">▦</span>
+      <span>Dashboard</span>
+    </button>
+
+    <button
+      type="button"
+      [class.active]="activeSection === 'RFID Cards'"
+      (click)="selectSection('RFID Cards')"
+    >
+      <span class="nav-icon">▤</span>
+      <span>RFID Cards</span>
+    </button>
+
+    <button
+      type="button"
+      [class.active]="activeSection === 'Access Logs'"
+      (click)="selectSection('Access Logs')"
+    >
+      <span class="nav-icon">≡</span>
+      <span>Access Logs</span>
+    </button>
+
+    <button
+      type="button"
+      [class.active]="activeSection === 'Security Alerts'"
+      (click)="selectSection('Security Alerts')"
+    >
+      <span class="nav-icon">⚠</span>
+      <span>Security Alerts</span>
+
+      @if (unresolvedAlerts > 0) {
+        <span class="nav-count">{{ unresolvedAlerts }}</span>
+      }
+    </button>
+
+    <button
+      type="button"
+      [class.active]="activeSection === 'Devices'"
+      (click)="selectSection('Devices')"
+    >
+      <span class="nav-icon">▣</span>
+      <span>Devices</span>
+    </button>
+  </nav>
+
+  @if (isAdmin) {
+    <p class="menu-label admin-menu-label">ADMINISTRATION</p>
+
+    <nav class="sidebar-nav">
+      <button
+        type="button"
+        [class.active]="activeSection === 'User Management'"
+        (click)="selectSection('User Management')"
+      >
+        <span class="nav-icon">♙</span>
+        <span>User Management</span>
+      </button>
+    </nav>
+  }
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">{{ userInitial }}</div>
+
+      <div class="user-details">
+        <strong>{{ currentUser?.fullName || 'User' }}</strong>
+        <span>{{ currentUser?.role || 'USER' }}</span>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="logout-button"
+      [disabled]="actionLoading"
+      (click)="logout()"
+    >
+      <span>↪</span>
+      {{ actionLoading ? 'Signing out...' : 'Sign out' }}
+    </button>
+  </div>
+</aside>

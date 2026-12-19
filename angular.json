@@ -1,3 +1,4 @@
+
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
@@ -37,10 +38,10 @@
                   "maximumError": "1MB"
                 },
                 {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
-                }
+                   "type": "anyComponentStyle",
+                    "maximumWarning": "7kB",
+                     "maximumError": "10kB"
+                    }
               ],
               "outputHashing": "all"
             },
@@ -56,10 +57,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "cyberguard:build:production"
+              "buildTarget": "trustconnect:build:production"
             },
             "development": {
-              "buildTarget": "cyberguard:build:development"
+              "buildTarget": "trustconnect:build:development"
             }
           },
           "defaultConfiguration": "development"
